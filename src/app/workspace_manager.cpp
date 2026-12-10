@@ -27,16 +27,33 @@ void WorkspaceManager::setState(WorkspaceState new_state) {
     sanitizeFocusAndRatios();
 }
 
+core::Status WorkspaceManager::enableAreaLayout() {
+    if (state_.area_layout) return core::Status::ok();
+    auto imported = project::AreaLayout::fromLegacy(state_);
+    if (!imported) return imported.error();
+    state_.area_layout = std::move(imported.value());
+    return core::Status::ok();
+}
+
+core::Status WorkspaceManager::setAreaLayout(project::AreaLayout layout) {
+    const auto status = layout.validate();
+    if (!status) return status;
+    state_.area_layout = std::move(layout);
+    return core::Status::ok();
+}
+
 bool WorkspaceManager::isPanelVisible(WorkspacePanelId id) const noexcept {
     return state_.panels[static_cast<std::size_t>(id)].visible;
 }
 
 void WorkspaceManager::setPanelVisible(WorkspacePanelId id, bool visible) {
+    state_.area_layout.reset();
     state_.panels[static_cast<std::size_t>(id)].visible = visible;
     sanitizeFocusAndRatios();
 }
 
 void WorkspaceManager::togglePanelVisible(WorkspacePanelId id) {
+    state_.area_layout.reset();
     const auto idx = static_cast<std::size_t>(id);
     state_.panels[idx].visible = !state_.panels[idx].visible;
     sanitizeFocusAndRatios();
@@ -52,12 +69,14 @@ void WorkspaceManager::setPanelDock(
     WorkspacePanelId id,
     DockRegion region,
     std::uint32_t tab_order) noexcept {
+    state_.area_layout.reset();
     auto& slot = state_.panels[static_cast<std::size_t>(id)];
     slot.dock_region = region;
     slot.tab_order = tab_order;
 }
 
 void WorkspaceManager::setDockRatios(float left_width, float right_width, float bottom_height) noexcept {
+    state_.area_layout.reset();
     state_.left_dock_width_ratio = left_width;
     state_.right_dock_width_ratio = right_width;
     state_.bottom_dock_height_ratio = bottom_height;

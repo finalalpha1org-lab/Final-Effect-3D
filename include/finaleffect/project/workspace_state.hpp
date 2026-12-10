@@ -3,11 +3,13 @@
 
 #pragma once
 
+#include "finaleffect/project/area_layout.hpp"
 #include "finaleffect/scene/editable_mesh.hpp"
 #include "finaleffect/scene/object_id.hpp"
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -99,6 +101,9 @@ struct WorkspacePanelState {
 };
 
 struct WorkspaceState {
+    // Optional, versioned Stage 2A extension. Legacy dock fields remain the fallback
+    // for Stage 1 hosts; activation is explicit until the new shell is connected.
+    std::optional<AreaLayout> area_layout;
     std::string layout_name{"Default Studio"};
     WorkspacePanelId focused_panel{WorkspacePanelId::Viewport3D};
     float left_dock_width_ratio{0.19f};
