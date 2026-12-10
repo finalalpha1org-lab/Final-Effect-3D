@@ -71,7 +71,21 @@ jobs:
             "${CC_ARGS[@]}"
 
       - name: Compile Core & Tests
-        run: cmake --build build/ci-core --config ${{ matrix.build_type }} --parallel
+        shell: bash
+        run: |
+          # Keep compiler diagnostics accessible through check annotations even
+          # when the raw Actions log storage is unavailable to reviewers.
+          set +e
+          cmake --build build/ci-core --config ${{ matrix.build_type }} --parallel 2>&1 | tee compile.log
+          build_status=${PIPESTATUS[0]}
+          if [ "$build_status" -ne 0 ]; then
+            while IFS= read -r diagnostic; do
+              diagnostic="${diagnostic//%/%25}"
+              diagnostic="${diagnostic//$'\r'/%0D}"
+              printf '::error::%s\n' "$diagnostic"
+            done < <(grep -E 'error C[0-9]+|fatal error|warning C[0-9]+|error:' compile.log)
+          fi
+          exit "$build_status"
 
       - name: Execute Unit & Integration Tests
         run: ctest --test-dir build/ci-core --build-config ${{ matrix.build_type }} --output-on-failure --verbose

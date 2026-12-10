@@ -77,6 +77,14 @@ public:
     [[nodiscard]] const project::WorkspaceState& state() const noexcept { return state_; }
     void setState(project::WorkspaceState new_state);
 
+    // Stage 2A opt-in foundation: legacy UI geometry/routing stays unchanged.
+    // Work on a value copy and publish via setAreaLayout; no unchecked mutable tree.
+    [[nodiscard]] core::Status enableAreaLayout();
+    [[nodiscard]] core::Status setAreaLayout(project::AreaLayout layout);
+    [[nodiscard]] const std::optional<project::AreaLayout>& areaLayout() const noexcept {
+        return state_.area_layout;
+    }
+
     // Panel visibility, focus, and docking controls.
     [[nodiscard]] bool isPanelVisible(project::WorkspacePanelId id) const noexcept;
     void setPanelVisible(project::WorkspacePanelId id, bool visible);

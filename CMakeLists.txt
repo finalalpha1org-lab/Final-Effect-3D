@@ -133,6 +133,7 @@ finaleffect_apply_compiler_settings(finaleffect_scene)
 # Project Serialization Module (finaleffect_project)
 # ------------------------------------------------------------------------------
 add_library(finaleffect_project STATIC
+    src/project/area_layout.cpp
     src/project/json.cpp
     src/project/binary_asset.cpp
     src/project/project_serializer.cpp
@@ -451,6 +452,11 @@ if(FINALEFFECT_BUILD_TESTS)
     target_link_libraries(finaleffect_material_tests PRIVATE finaleffect::scene)
     finaleffect_apply_compiler_settings(finaleffect_material_tests)
     add_test(NAME finaleffect.material COMMAND finaleffect_material_tests)
+
+    add_executable(finaleffect_area_workspace_tests tests/area_workspace_tests.cpp)
+    target_link_libraries(finaleffect_area_workspace_tests PRIVATE finaleffect::app)
+    finaleffect_apply_compiler_settings(finaleffect_area_workspace_tests)
+    add_test(NAME finaleffect.area_workspace COMMAND finaleffect_area_workspace_tests)
 
     add_executable(finaleffect_workspace_tests tests/workspace_tests.cpp)
     target_link_libraries(finaleffect_workspace_tests PRIVATE finaleffect::app)

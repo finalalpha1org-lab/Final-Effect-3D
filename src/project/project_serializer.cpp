@@ -2180,6 +2180,7 @@ JsonValue ProjectSerializer::encodeWorkspaceJson(
         panels_arr.push_back(std::move(p_obj));
     }
     ws.setKey("panels", std::move(panels_arr));
+    if (state.area_layout) ws.setKey("area_layout", state.area_layout->toJson());
     appendExtraFields(ws, extra_fields);
     return ws;
 }
@@ -2288,11 +2289,17 @@ core::Result<WorkspaceState> ProjectSerializer::decodeWorkspaceJson(
         }
     }
 
+    if (const auto* areas = json.findKey("area_layout")) {
+        auto decoded = AreaLayout::fromJson(*areas);
+        if (!decoded) return decoded.error();
+        ws.area_layout = std::move(decoded.value());
+    }
+
     if (out_extra_fields != nullptr) {
         captureUnknownFields(
             json,
             {"layout_name", "focused_panel", "left_dock_width_ratio",
-             "right_dock_width_ratio", "bottom_dock_height_ratio", "panels"},
+             "right_dock_width_ratio", "bottom_dock_height_ratio", "panels", "area_layout"},
             "workspace",
             *out_extra_fields,
             out_warnings);
