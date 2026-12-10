@@ -114,6 +114,14 @@ Local verification uses GCC 12 with warnings-as-errors:
 - Debug (desktop and WebGL adapter targets disabled): 20/20 CTests.
 - Release (desktop + WebGL adapter targets enabled): 22/22 CTests.
 - Native Stage 1 Home Hub remains included in both suites.
+- AddressSanitizer + UndefinedBehaviorSanitizer (including leak detection):
+  all ten area-workspace cases passed.
+
+The first hosted Windows build exposed MSVC C4389 in an optional unsigned-version
+comparison with a signed integer literal. The version literal is now explicitly
+`AreaId{1}`; no warning suppression was added. The core-matrix build step also
+publishes compiler failures as check annotations while preserving its exit status,
+so diagnostics remain readable if raw Actions log storage is inaccessible.
 
 Local OpenGL/WebGL adapter tests use their supported no-context paths: GLFW/system
 OpenGL are unavailable in this sandbox. No physical GPU execution or new visual

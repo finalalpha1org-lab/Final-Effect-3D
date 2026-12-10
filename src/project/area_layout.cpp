@@ -284,7 +284,7 @@ JsonValue AreaLayout::toJson() const {
     return out;
 }
 core::Result<AreaLayout> AreaLayout::fromJson(const JsonValue& json) {
-    if (!json.isObject() || integer(json.findKey("version")) != 1) return invalid().error();
+    if (!json.isObject() || integer(json.findKey("version")) != AreaId{1}) return invalid().error();
     const auto* root = json.findKey("root");
     const auto focused = integer(json.findKey("focused"));
     const auto next_id = integer(json.findKey("next_id"));
